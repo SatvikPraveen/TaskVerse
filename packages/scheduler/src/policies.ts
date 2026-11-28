@@ -215,10 +215,12 @@ export const eisenhower: Policy = (tasks, ctx) =>
 
 export const POLICIES: Record<PolicyName, Policy> = { fifo, priority, spt, edf, wsjf, eisenhower };
 
+// Lookup by Map rather than by object key: a Map has no inherited entries,
+// so names such as "toString" or "constructor" cannot resolve to a function.
+const POLICY_LOOKUP: ReadonlyMap<string, Policy> = new Map(Object.entries(POLICIES));
+
 export const getPolicy = (name: string): Policy => {
-  // Own-property check: inherited names such as "toString" or "constructor" are not policies.
-  if (!Object.prototype.hasOwnProperty.call(POLICIES, name)) {
-    throw new RangeError(`Unknown policy "${name}". Known: ${POLICY_NAMES.join(', ')}`);
-  }
-  return POLICIES[name as PolicyName];
+  const policy = POLICY_LOOKUP.get(name);
+  if (!policy) throw new RangeError(`Unknown policy "${name}". Known: ${POLICY_NAMES.join(', ')}`);
+  return policy;
 };
