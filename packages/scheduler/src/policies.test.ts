@@ -33,6 +33,9 @@ describe('policy registry', () => {
   it('exposes every named policy', () => {
     for (const name of POLICY_NAMES) assert.equal(typeof getPolicy(name), 'function');
     assert.throws(() => getPolicy('nope'), RangeError);
+    for (const inherited of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+      assert.throws(() => getPolicy(inherited), RangeError);
+    }
   });
 
   it('assigns dense, 1-based ranks', () => {

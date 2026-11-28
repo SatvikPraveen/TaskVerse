@@ -81,7 +81,7 @@ export class AuthService {
 
     // Rotation: atomically revoke the presented token so a replayed token fails.
     const storedToken = await RefreshToken.findOneAndUpdate(
-      { token: refreshToken, isRevoked: false, expiresAt: { $gt: new Date() } },
+      { token: { $eq: refreshToken }, isRevoked: false, expiresAt: { $gt: new Date() } },
       { isRevoked: true },
       { new: true }
     );
@@ -98,7 +98,8 @@ export class AuthService {
   }
 
   static async logout(refreshToken: string): Promise<void> {
-    await RefreshToken.updateOne({ token: refreshToken }, { isRevoked: true });
+    // $eq keeps a non-string token (e.g. an operator object) from acting as a query operator.
+    await RefreshToken.updateOne({ token: { $eq: refreshToken } }, { isRevoked: true });
   }
 
   static async logoutAllDevices(userId: string): Promise<void> {

@@ -216,7 +216,9 @@ export const eisenhower: Policy = (tasks, ctx) =>
 export const POLICIES: Record<PolicyName, Policy> = { fifo, priority, spt, edf, wsjf, eisenhower };
 
 export const getPolicy = (name: string): Policy => {
-  const policy = POLICIES[name as PolicyName];
-  if (!policy) throw new RangeError(`Unknown policy "${name}". Known: ${POLICY_NAMES.join(', ')}`);
-  return policy;
+  // Own-property check: inherited names such as "toString" or "constructor" are not policies.
+  if (!Object.prototype.hasOwnProperty.call(POLICIES, name)) {
+    throw new RangeError(`Unknown policy "${name}". Known: ${POLICY_NAMES.join(', ')}`);
+  }
+  return POLICIES[name as PolicyName];
 };
