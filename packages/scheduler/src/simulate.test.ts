@@ -33,6 +33,15 @@ describe('simulate', () => {
     assert.equal(result.metrics.makespan, 4);
   });
 
+  it('caps the worker pool at the number of pending tasks', () => {
+    const tasks = [task('a', 4), task('b', 1, { dependencies: ['a'] }), task('c', 2)];
+    const capped = simulate(tasks, { policy: 'fifo', start, workers: 3 });
+    // Far more workers than tasks: same schedule, no huge allocation.
+    const huge = simulate(tasks, { policy: 'fifo', start, workers: 2 ** 31 });
+    assert.deepEqual(huge.schedule, capped.schedule);
+    assert.deepEqual(huge.metrics, capped.metrics);
+  });
+
   it('never starts a task before its prerequisites finish', () => {
     const result = simulate([task('b', 1, { dependencies: ['a'] }), task('a', 3)], {
       policy: 'spt', // would pick b first if dependencies were ignored

@@ -60,10 +60,13 @@ export const simulate = (tasks: readonly SchedulableTask[], options: SimulationO
   const policy = typeof options.policy === 'string' ? getPolicy(options.policy) : options.policy;
   const policyName = typeof options.policy === 'string' ? options.policy : policy.name || 'custom';
   const start = options.start ?? new Date();
-  const workers = Math.max(1, Math.floor(options.workers ?? 1));
   const defaultEstimate = options.defaultEstimateHours ?? 2;
 
   const pending = tasks.filter(t => !isTerminal(t.status));
+  // More workers than pending tasks can never all be busy, so cap the pool at
+  // the pending count; this also bounds the allocation of workerFreeAt below.
+  const requestedWorkers = Math.max(1, Math.floor(options.workers ?? 1));
+  const workers = requestedWorkers > pending.length ? Math.max(1, pending.length) : requestedWorkers;
   const graph = buildGraph(tasks);
   const dependentCounts = new Map(
     [...graph.nodes.keys()].map(id => [id, transitiveDependentCount(graph, id)])
