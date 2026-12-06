@@ -44,7 +44,10 @@
       "js-yaml": "^4.1.0"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.10"
+    },
+    "engine.io-client": {
+      "ws": "^8.23.0"
     }
   },
   "engines": {
