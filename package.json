@@ -35,7 +35,7 @@
     "eslint-plugin-react-refresh": "^0.4.4",
     "globals": "^13.24.0",
     "prettier": "^3.10.2",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^5.1.6",
     "wait-on": "^7.2.0"
   },
