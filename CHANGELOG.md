@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   Node.js ≥ 20.19. Code changes: `FilterQuery` → `QueryFilter`, the
   `pre('validate')` hook no longer takes `next`, and `new: true` is replaced
   by `returnDocument: 'after'`.
+- API tests run Jest with `--experimental-vm-modules`: the MongoDB driver 7.9+
+  loads its `os` adapter through a dynamic `import()`, which Jest's CommonJS
+  sandbox otherwise rejects, leaving the handshake without driver metadata.
+- CI: the API integration job has a 15-minute timeout.
 
 ## [2.0.0] — 2026-10-03
 
