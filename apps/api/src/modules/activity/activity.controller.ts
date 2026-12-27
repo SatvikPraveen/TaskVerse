@@ -1,6 +1,6 @@
 // apps/api/src/modules/activity/activity.controller.ts
 import type { Response } from 'express';
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 import { z } from 'zod';
 
 import type { AuthRequest } from '@/middleware/auth';
@@ -21,7 +21,7 @@ const feedQuery = z.object({
 
 const POPULATE = { path: 'actor', select: 'username firstName lastName avatar' };
 
-const page = async (filter: FilterQuery<IActivity>, limit: number, before?: string) => {
+const page = async (filter: QueryFilter<IActivity>, limit: number, before?: string) => {
   if (before) filter._id = { $lt: before };
   const entries = await Activity.find(filter)
     .populate(POPULATE)
@@ -36,7 +36,7 @@ export class ActivityController {
   /** Everything that happened to work the user is involved in, newest first. */
   static feed = asyncHandler<AuthRequest>(async (req, res: Response) => {
     const q = feedQuery.parse(req.query);
-    const filter: FilterQuery<IActivity> = { audience: req.user!.id };
+    const filter: QueryFilter<IActivity> = { audience: req.user!.id };
     if (q.event) filter.event = q.event;
     const result = await page(filter, q.limit, q.before);
     res.json({

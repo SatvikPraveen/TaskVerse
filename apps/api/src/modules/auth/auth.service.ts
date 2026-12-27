@@ -83,7 +83,7 @@ export class AuthService {
     const storedToken = await RefreshToken.findOneAndUpdate(
       { token: { $eq: refreshToken }, isRevoked: false, expiresAt: { $gt: new Date() } },
       { isRevoked: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!storedToken) {
       throw createError('Invalid refresh token', 403);

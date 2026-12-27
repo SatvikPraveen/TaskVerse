@@ -50,7 +50,7 @@ export class UserController {
   static updateProfile = asyncHandler<AuthRequest>(async (req, res: Response) => {
     const updateData = updateProfileSchema.parse(req.body);
     const user = await User.findByIdAndUpdate(req.user!.id, updateData, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!user) throw createError('User not found', 404);
@@ -67,7 +67,11 @@ export class UserController {
       if (value !== undefined) $set[`preferences.notifications.${key}`] = value;
     }
 
-    const user = await User.findByIdAndUpdate(req.user!.id, { $set }, { new: true, runValidators: true });
+    const user = await User.findByIdAndUpdate(
+      req.user!.id,
+      { $set },
+      { returnDocument: 'after', runValidators: true }
+    );
     if (!user) throw createError('User not found', 404);
     res.json({ success: true, message: 'Preferences updated successfully', data: { user } });
   });
