@@ -206,3 +206,7 @@ in [`CITATION.cff`](CITATION.cff).
 ## License
 
 [MIT](LICENSE) © Satvik Praveen
+
+---
+
+If this was useful, a star helps others find it.
