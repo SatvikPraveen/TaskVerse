@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- API: Mongoose 8 → 9 (MongoDB Node.js driver 7.9) and mongodb-memory-server
+  9 → 12, which clears the open MongoDB driver advisories. The API now needs
+  Node.js ≥ 20.19. Code changes: `FilterQuery` → `QueryFilter`, the
+  `pre('validate')` hook no longer takes `next`, and `new: true` is replaced
+  by `returnDocument: 'after'`.
+
 ## [2.0.0] — 2026-10-03
 
 ### Added

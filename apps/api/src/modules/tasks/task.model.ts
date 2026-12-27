@@ -174,7 +174,7 @@ taskSchema.virtual('isOverdue').get(function isOverdue(this: ITask) {
   return new Date() > this.dueDate;
 });
 
-taskSchema.pre('validate', function syncDerivedFields(this: ITask, next) {
+taskSchema.pre('validate', function syncDerivedFields(this: ITask) {
   this.priorityWeight = PRIORITY_WEIGHT[this.priority];
   if (this.isModified('status')) {
     const now = new Date();
@@ -184,7 +184,6 @@ taskSchema.pre('validate', function syncDerivedFields(this: ITask, next) {
     // A task completed straight from todo still "started" when it completed.
     if (this.status === 'completed' && !this.startedAt) this.startedAt = this.completedAt;
   }
-  next();
 });
 
 export const Task = mongoose.model<ITask>('Task', taskSchema);

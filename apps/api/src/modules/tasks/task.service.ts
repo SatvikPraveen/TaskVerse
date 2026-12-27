@@ -1,5 +1,5 @@
 // apps/api/src/modules/tasks/task.service.ts
-import mongoose, { type FilterQuery } from 'mongoose';
+import mongoose, { type QueryFilter } from 'mongoose';
 
 import { createError } from '@/middleware/error';
 import { buildGraph, type SchedulableTask, wouldCreateCycle } from '@taskverse/scheduler';
@@ -7,7 +7,7 @@ import { buildGraph, type SchedulableTask, wouldCreateCycle } from '@taskverse/s
 import { type ITask, Task, type TaskStatus } from './task.model';
 
 /** Tasks a user may read: ones they created or are assigned to. */
-export const accessibleBy = (userId: string): FilterQuery<ITask> => ({
+export const accessibleBy = (userId: string): QueryFilter<ITask> => ({
   $or: [{ createdBy: userId }, { assignedTo: userId }],
 });
 
@@ -54,7 +54,7 @@ export const loadPlanningTasks = async (
   userId: string,
   options: LoadOptions = {}
 ): Promise<PlanningTask[]> => {
-  const filter: FilterQuery<ITask> = { ...accessibleBy(userId) };
+  const filter: QueryFilter<ITask> = { ...accessibleBy(userId) };
   if (!options.includeArchived) filter.isArchived = false;
   if (options.since) {
     filter.$and = [

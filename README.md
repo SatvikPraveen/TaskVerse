@@ -43,7 +43,7 @@ documented, measured algorithm rather than a heuristic buried in a controller.
 
 ## Getting started
 
-Prerequisites: Node.js ≥ 18.17, npm ≥ 9, and MongoDB 6+ (or Docker).
+Prerequisites: Node.js ≥ 20.19 for the API (the scheduler package alone runs on ≥ 18.17), npm ≥ 9, and MongoDB 6+ (or Docker).
 
 ```bash
 git clone https://github.com/SatvikPraveen/TaskVerse.git
@@ -79,7 +79,7 @@ npm run docker:up                      # web on http://localhost:8080
 
 ```
 apps/
-  api/          Express 4 · Mongoose 8 · Socket.IO 4 · Zod · pino · prom-client
+  api/          Express 4 · Mongoose 9 · Socket.IO 4 · Zod · pino · prom-client
   web/          React 18 · Vite 6 · React Query · Zustand · Tailwind 4 · Recharts
 packages/
   types/        Zod schemas + inferred types: the single source of truth for the API contract

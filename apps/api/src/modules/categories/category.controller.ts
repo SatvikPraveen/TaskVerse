@@ -72,7 +72,7 @@ export class CategoryController {
     const category = await Category.findOneAndUpdate(
       { _id: categoryId, createdBy: req.user!.id, isActive: true },
       input,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).populate('taskCount');
     if (!category) throw createError('Category not found', 404);
     await domainEvents.publish('category.updated', {

@@ -1,6 +1,6 @@
 // apps/api/src/modules/tasks/task.controller.ts
 import type { Response } from 'express';
-import mongoose, { type FilterQuery, type SortOrder } from 'mongoose';
+import mongoose, { type QueryFilter, type SortOrder } from 'mongoose';
 import { z } from 'zod';
 
 import type { AuthRequest } from '@/middleware/auth';
@@ -76,7 +76,7 @@ export class TaskController {
     const userId = req.user!.id;
     const q = getTasksSchema.parse(req.query);
 
-    const filter: FilterQuery<ITask> = { ...accessibleBy(userId), isArchived: q.archived };
+    const filter: QueryFilter<ITask> = { ...accessibleBy(userId), isArchived: q.archived };
     if (q.status) filter.status = q.status;
     if (q.priority) filter.priority = q.priority;
     if (q.category) filter.category = q.category;
@@ -238,7 +238,7 @@ export class TaskController {
     const task = await Task.findOneAndUpdate(
       { _id: taskId, ...accessibleBy(userId) },
       { $push: { comments: { content, author: userId } } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('comments.author', 'username firstName lastName avatar');
     if (!task) throw createError('Task not found or access denied', 404);
 
@@ -255,7 +255,7 @@ export class TaskController {
     const task = await Task.findOneAndUpdate(
       { _id: taskId, 'subtasks._id': subtaskId, ...accessibleBy(userId) },
       { $set: { 'subtasks.$.isCompleted': isCompleted } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate(TASK_POPULATE);
     if (!task) throw createError('Task or subtask not found', 404);
 

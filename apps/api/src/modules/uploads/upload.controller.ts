@@ -77,7 +77,7 @@ export class UploadController {
       type: 'avatar',
     });
 
-    const user = await User.findByIdAndUpdate(userId, { avatar: avatarUrl }, { new: true });
+    const user = await User.findByIdAndUpdate(userId, { avatar: avatarUrl }, { returnDocument: 'after' });
     if (!user) throw createError('User not found', 404);
 
     res.json({
@@ -143,7 +143,7 @@ export class UploadController {
         $or: [{ createdBy: userId }, { assignedTo: userId }],
       },
       { $pull: { attachments: { _id: attachmentId } } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!task) throw createError('Task or attachment not found', 404);
 
