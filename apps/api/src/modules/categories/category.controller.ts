@@ -28,6 +28,8 @@ const updateCategorySchema = createCategorySchema.partial().extend({
   sortOrder: createCategorySchema.shape.sortOrder.unwrap().optional(),
 });
 
+const CATEGORY_STRING_FIELDS = ['name', 'description', 'color', 'icon'] as const;
+
 const reorderCategoriesSchema = z.object({
   categories: z.array(z.object({ id: objectId, sortOrder: z.number() })).min(1),
 });
@@ -69,9 +71,19 @@ export class CategoryController {
     const { categoryId } = z.object({ categoryId: objectId }).parse(req.params);
     const input = updateCategorySchema.parse(req.body);
 
+    // Copy the validated primitives one by one under $set, so the shape of the
+    // update document never comes from the request body.
+    const $set: Record<string, string | number> = {};
+    for (const field of CATEGORY_STRING_FIELDS) {
+      const value = input[field];
+      if (typeof value === 'string') $set[field] = value;
+    }
+    const { sortOrder } = input;
+    if (typeof sortOrder === 'number') $set.sortOrder = sortOrder;
+
     const category = await Category.findOneAndUpdate(
       { _id: categoryId, createdBy: req.user!.id, isActive: true },
-      input,
+      { $set },
       { returnDocument: 'after', runValidators: true }
     ).populate('taskCount');
     if (!category) throw createError('Category not found', 404);
