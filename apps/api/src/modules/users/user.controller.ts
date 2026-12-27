@@ -19,6 +19,8 @@ const updateProfileSchema = z.object({
   timezone: z.string().optional(),
 });
 
+const PROFILE_FIELDS = ['firstName', 'lastName', 'bio', 'avatar', 'timezone'] as const;
+
 const updatePreferencesSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']).optional(),
   notifications: z
@@ -49,10 +51,20 @@ export class UserController {
 
   static updateProfile = asyncHandler<AuthRequest>(async (req, res: Response) => {
     const updateData = updateProfileSchema.parse(req.body);
-    const user = await User.findByIdAndUpdate(req.user!.id, updateData, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
+
+    // Copy the validated strings one by one under $set, so the shape of the
+    // update document never comes from the request body.
+    const $set: Record<string, string> = {};
+    for (const field of PROFILE_FIELDS) {
+      const value = updateData[field];
+      if (typeof value === 'string') $set[field] = value;
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user!.id,
+      { $set },
+      { returnDocument: 'after', runValidators: true }
+    );
     if (!user) throw createError('User not found', 404);
     res.json({ success: true, message: 'Profile updated successfully', data: { user } });
   });
